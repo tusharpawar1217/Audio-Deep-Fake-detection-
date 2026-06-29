@@ -1,0 +1,56 @@
+======================================================================
+EVALUATION REPORT
+======================================================================
+Model          : ResNet34
+Trained on     : Marathi
+Evaluated on   : Bengali (cross-language evaluation)
+Checkpoint     : E:\Tushar\models\Resnet34\outputs\checkpoints\ckpt_best.pth
+Dataset dir    : E:\Tushar\CrossEval\bengali_eval
+Timestamp      : 2026-06-13 17:32:17
+Epoch          : 8
+Device         : cpu
+
+──────────────────────────────────────────────────────────────────────
+DATASET INFO
+──────────────────────────────────────────────────────────────────────
+Total samples  : 2224
+Real samples   : 1120
+Fake samples   : 1104
+
+──────────────────────────────────────────────────────────────────────
+PERFORMANCE METRICS
+──────────────────────────────────────────────────────────────────────
+Accuracy       : 65.8723%
+Precision      : 0.8471
+Recall         : 0.3813
+F1-Score       : 0.5259
+F1-Macro       : 0.6297
+AUC-ROC        : 0.8429
+EER            : 23.8309%
+EER Threshold  : 0.1716
+MCC            : 0.3763
+Specificity    : 0.9321
+Sensitivity    : 0.3813
+
+──────────────────────────────────────────────────────────────────────
+CONFUSION MATRIX
+──────────────────────────────────────────────────────────────────────
+                 Predicted Real   Predicted Fake
+  Actual Real  :        1044               76
+  Actual Fake  :         683              421
+
+  TP=421  TN=1044  FP=76  FN=683
+
+──────────────────────────────────────────────────────────────────────
+CLASSIFICATION REPORT
+──────────────────────────────────────────────────────────────────────
+              precision    recall  f1-score   support
+
+        Real     0.6045    0.9321    0.7334      1120
+        Fake     0.8471    0.3813    0.5259      1104
+
+    accuracy                         0.6587      2224
+   macro avg     0.7258    0.6567    0.6297      2224
+weighted avg     0.7249    0.6587    0.6304      2224
+
+======================================================================

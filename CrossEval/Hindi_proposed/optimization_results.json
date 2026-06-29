@@ -1,0 +1,70 @@
+{
+  "model": "CNN-BiLSTM-Attention (Optimized)",
+  "checkpoint": "E:\\Tushar\\models\\cnnbilstem\\outputs\\checkpoints\\ckpt_best.pth",
+  "eval_dataset": "E:\\Tushar\\CrossEval\\hindi_eval",
+  "timestamp": "2026-06-13T18:00:19.113165",
+  "default_threshold": {
+    "threshold": 0.5,
+    "accuracy": 0.9266331658291457,
+    "f1_macro": 0.9265707896609731
+  },
+  "eer_optimal": {
+    "threshold": 0.7033191323280334,
+    "eer": 6.733668341708543,
+    "auc": 0.9797388954824373
+  },
+  "optimized_thresholds": {
+    "accuracy": {
+      "threshold": 0.8648648648648649,
+      "accuracy": 0.9381909547738694,
+      "precision": 0.9638297872340426,
+      "recall": 0.9105527638190954,
+      "f1_score": 0.9364341085271318,
+      "f1_macro": 0.938143704630314,
+      "mcc": 0.8777238685731517,
+      "tn": 961,
+      "fp": 34,
+      "fn": 89,
+      "tp": 906,
+      "specificity": 0.9658291457286432,
+      "sensitivity": 0.9105527638190954,
+      "eer": 6.733668341708543,
+      "auc": 0.9797388954824373
+    },
+    "f1": {
+      "threshold": 0.8648648648648649,
+      "accuracy": 0.9381909547738694,
+      "precision": 0.9638297872340426,
+      "recall": 0.9105527638190954,
+      "f1_score": 0.9364341085271318,
+      "f1_macro": 0.938143704630314,
+      "mcc": 0.8777238685731517,
+      "tn": 961,
+      "fp": 34,
+      "fn": 89,
+      "tp": 906,
+      "specificity": 0.9658291457286432,
+      "sensitivity": 0.9105527638190954,
+      "eer": 6.733668341708543,
+      "auc": 0.9797388954824373
+    },
+    "balanced": {
+      "threshold": 0.8648648648648649,
+      "accuracy": 0.9381909547738694,
+      "precision": 0.9638297872340426,
+      "recall": 0.9105527638190954,
+      "f1_score": 0.9364341085271318,
+      "f1_macro": 0.938143704630314,
+      "mcc": 0.8777238685731517,
+      "tn": 961,
+      "fp": 34,
+      "fn": 89,
+      "tp": 906,
+      "specificity": 0.9658291457286432,
+      "sensitivity": 0.9105527638190954,
+      "eer": 6.733668341708543,
+      "auc": 0.9797388954824373
+    }
+  },
+  "recommendation": "balanced"
+}

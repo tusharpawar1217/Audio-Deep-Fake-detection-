@@ -1,0 +1,133 @@
+================================================================================
+HINDI AUDIO DATASET - COMPLETE METADATA ANALYSIS
+================================================================================
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         REAL SPEAKER DATA                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+SUMMARY STATISTICS - REAL DATA
+--------------------------------------------------------------------------------
+Total Real Audio Files: 995
+  - WAV files: 995
+  - MP3 files: 0
+Source: Common Voice Dataset
+
+================================================================================
+AUDIO FORMAT DISTRIBUTION - REAL DATA
+================================================================================
+
+Format                    File Count      Percentage     
+--------------------------------------------------------------------------------
+WAV                       995             100.00%
+
+SAMPLE FILE NAMES
+--------------------------------------------------------------------------------
+1. common_voice_hi_23795241.wav
+2. common_voice_hi_23795243.wav
+3. common_voice_hi_23795244.wav
+4. common_voice_hi_23795248.wav
+5. common_voice_hi_23795249.wav
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      FAKE (TTS GENERATED) DATA                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+SUMMARY STATISTICS - FAKE DATA
+--------------------------------------------------------------------------------
+Total Fake Audio Files: 995
+  - WAV files: 696
+  - MP3 files: 299
+TTS Models Used: 4
+
+================================================================================
+AUDIO FORMAT DISTRIBUTION - FAKE DATA
+================================================================================
+
+Format                    File Count      Percentage     
+--------------------------------------------------------------------------------
+WAV                       696              69.95%
+MP3                       299              30.05%
+
+================================================================================
+TTS MODEL DISTRIBUTION
+================================================================================
+
+TTS Model                 File Count      Percentage     
+--------------------------------------------------------------------------------
+EdgeTTS                   300              30.15%
+Google TTS (GTTS)         103              10.35%
+Cambai                    299              30.05%
+Sarvam AI                 293              29.45%
+
+TTS MODEL DETAILS (Based on Filename Analysis)
+--------------------------------------------------------------------------------
+• EdgeTTS: 300 files
+  Sample: edgetts_05644447.wav
+• Google TTS (GTTS): 103 files
+  Sample: gtts_0086f0c5.wav
+• Cambai: 299 files
+  Sample: cambai_common_voice_hi_23809924_female.mp3
+• Sarvam AI: 293 files
+  Sample: sarvam_female_0073106f.wav
+
+================================================================================
+GENDER DISTRIBUTION IN FAKE DATA
+================================================================================
+
+Gender                    File Count      Percentage     
+--------------------------------------------------------------------------------
+Male                      442              44.42%
+Female                    349              35.08%
+Unknown                   204              20.50%
+
+VOICE TYPE BREAKDOWN
+--------------------------------------------------------------------------------
+  • Shubh (Male): 100 files
+  • EdgeTTS Male: 100 files
+  • EdgeTTS Female: 100 files
+  • Cambai Male: 149 files
+  • Cambai Female: 149 files
+  • Sarvam Female: 100 files
+
+SAMPLE FILE NAMES
+--------------------------------------------------------------------------------
+
+EdgeTTS samples:
+  1. edgetts_05644447.wav
+  2. edgetts_0b890538.wav
+  3. edgetts_113ae368.wav
+
+Google TTS (GTTS) samples:
+  1. gtts_0086f0c5.wav
+  2. gtts_0233b8f9.wav
+  3. gtts_02dc47cd.wav
+
+Cambai samples:
+  1. cambai_common_voice_hi_23809924_female.mp3
+  2. cambai_common_voice_hi_23809924_male.mp3
+  3. cambai_common_voice_hi_23827477_female.mp3
+
+Sarvam AI samples:
+  1. sarvam_female_0073106f.wav
+  2. sarvam_female_032c8336.wav
+  3. sarvam_female_03bf8126.wav
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           OVERALL SUMMARY                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Total Dataset Files: 1990
+  - Real Audio Files: 995 (50.00%)
+  - Fake Audio Files: 995 (50.00%)
+
+OVERALL AUDIO FORMAT DISTRIBUTION
+--------------------------------------------------------------------------------
+  - Total WAV files: 1691 (84.97%)
+  - Total MP3 files: 299 (15.03%)
+
+================================================================================
+END OF REPORT
+================================================================================

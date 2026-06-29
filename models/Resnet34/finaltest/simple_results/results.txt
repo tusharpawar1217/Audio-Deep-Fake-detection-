@@ -1,0 +1,20 @@
+ResNet34 Simple Evaluation Results
+============================================================
+
+EVAL SET:
+  Accuracy:      99.01%
+  AUC:           0.9998
+  EER:           0.0042 (0.42%)
+  EER Threshold: 0.1803
+  Confusion Matrix:
+    TN= 2280  FP=    7
+    FN=   50  TP= 3424
+
+DEV SET:
+  Accuracy:      99.43%
+  AUC:           0.9999
+  EER:           0.0051 (0.51%)
+  EER Threshold: 0.6074
+  Confusion Matrix:
+    TN= 2269  FP=   18
+    FN=   15  TP= 3459

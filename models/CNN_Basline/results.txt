@@ -1,0 +1,89 @@
+======================================================================
+  MARATHI AUDIO DEEPFAKE DETECTION - CNN BASELINE
+  Generated : 2026-06-12  17:41:04
+======================================================================
+
+1. TRAINING CONFIGURATION ------------------------------------------
+  Model            : CNNBaseline (3xConvBlock + FC head)
+  Input shape      : [B, 1, 240, 100]
+  Features         : LFCC(60) + STFT-Mel(60) + Delta
+  Sample rate      : 16000 Hz
+  Clip duration    : 4 s  (64,000 samples)
+  N_FFT            : 512
+  Hop length       : 256
+  CNN channels     : 96
+  Dropout (FC)     : 0.5
+  Dropout (Conv)   : 0.3
+  Batch size       : 4
+  Best epoch       : 14
+  Device           : cpu
+----------------------------------------------------------------------
+
+2. DATASET STATISTICS ----------------------------------------------
+  Train :  total=23,197  real= 9,119  fake=14,078  fake/real=1.54
+  Dev   :  total= 5,761  real= 2,287  fake= 3,474  fake/real=1.52
+  Eval  :  total= 5,761  real= 2,287  fake= 3,474  fake/real=1.52
+----------------------------------------------------------------------
+
+3. MODEL PARAMETERS ------------------------------------------------
+  Total parameters     :      955,298
+  Trainable parameters :      955,298
+  Non-trainable        :            0
+  Model size (FP32)    :       3.82 MB
+----------------------------------------------------------------------
+
+4. CONFUSION MATRIX - EVAL SET ------------------------------------------
+
+              Predicted
+              Real (0)    Fake (1)
+  True Real  |    2104    |     183    |  (92.0% / 8.0%)
+  True Fake  |     211    |    3263    |  (6.1% / 93.9%)
+
+  TP=3263  TN=2104  FP=183  FN=211
+----------------------------------------------------------------------
+
+4. CONFUSION MATRIX - DEV SET -------------------------------------------
+
+              Predicted
+              Real (0)    Fake (1)
+  True Real  |    2116    |     171    |  (92.5% / 7.5%)
+  True Fake  |      58    |    3416    |  (1.7% / 98.3%)
+
+  TP=3416  TN=2116  FP=171  FN=58
+----------------------------------------------------------------------
+
+5. COMPREHENSIVE METRICS -------------------------------------------
+  Metric                             Eval         Dev
+  --------------------------------------------------
+  Accuracy                         0.9316      0.9602
+  F1 (macro)                       0.9287      0.9581
+  F1 (weighted)                    0.9317      0.9601
+  F1 - Real class                  0.9144      0.9487
+  F1 - Fake class                  0.9431      0.9676
+  Precision - Real                 0.9089      0.9733
+  Precision - Fake                 0.9469      0.9523
+  Recall - Real                    0.9200      0.9252
+  Recall - Fake                    0.9393      0.9833
+  AUC-ROC                          0.9671      0.9929
+  MCC                              0.8575      0.9171
+  Sensitivity (TPR)                0.9393      0.9833
+  Specificity (TNR)                0.9200      0.9252
+  EER                              0.0780      0.0417
+  Loss                             0.0000      0.0000
+----------------------------------------------------------------------
+
+6. CLASSIFICATION REPORT - EVAL SET --------------------------------
+                   precision    recall  f1-score   support
+  
+  Real (bonafide)     0.9089    0.9200    0.9144      2287
+     Fake (spoof)     0.9469    0.9393    0.9431      3474
+  
+         accuracy                         0.9316      5761
+        macro avg     0.9279    0.9296    0.9287      5761
+     weighted avg     0.9318    0.9316    0.9317      5761
+  
+----------------------------------------------------------------------
+
+======================================================================
+  END OF RESULTS
+======================================================================

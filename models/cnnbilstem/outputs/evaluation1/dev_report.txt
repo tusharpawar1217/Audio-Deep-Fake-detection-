@@ -1,0 +1,32 @@
+======================================================================
+  DEV SET EVALUATION REPORT
+======================================================================
+
+Model: CNN-BiLSTM-Attention
+Features: Mel+Delta+DeltaDelta, LFCC+Delta+DeltaDelta (6 channels)
+Sample Rate: 16000 Hz
+Checkpoint: E:\Tushar\models\cnnbilstem\outputs\checkpoints\ckpt_best.pth
+Checkpoint Epoch: 21
+Evaluation Time: 2026-06-12T16:29:45.772286
+
+----------------------------------------------------------------------
+METRICS
+----------------------------------------------------------------------
+Accuracy      : 98.61%
+EER           : 1.06%
+EER Threshold : 0.2576
+AUC-ROC       : 99.91%
+t-DCF         : 0.1490
+
+----------------------------------------------------------------------
+CLASSIFICATION REPORT
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        Real     0.9718    0.9939    0.9827      2287
+        Fake     0.9959    0.9810    0.9884      3474
+
+    accuracy                         0.9861      5761
+   macro avg     0.9838    0.9874    0.9856      5761
+weighted avg     0.9863    0.9861    0.9861      5761
+

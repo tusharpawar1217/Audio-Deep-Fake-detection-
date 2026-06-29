@@ -1,0 +1,339 @@
+═══════════════════════════════════════════════════════════════════════════════
+  CNN-BiLSTM-ATTENTION MODEL ARCHITECTURE FOR AUDIO DEEPFAKE DETECTION
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           INPUT AUDIO SIGNAL                                │
+│                    16 kHz sampling rate, 4 seconds                          │
+│                         64,000 samples                                      │
+└──────────────────────────────┬──────────────────────────────────────────────┘
+                               │
+                               │ STFT (n_fft=512, hop=160, win=400)
+                               │
+                ┌──────────────┴──────────────┐
+                │                             │
+        ┌───────▼────────┐            ┌──────▼────────┐
+        │                │            │               │
+        │  MEL SPECTRUM  │            │     LFCC      │
+        │   EXTRACTION   │            │  EXTRACTION   │
+        │                │            │               │
+        │  • Mel Filter  │            │ • Linear FB   │
+        │    (80 bins)   │            │   (128 bins)  │
+        │  • fmin=20 Hz  │            │ • Log         │
+        │  • fmax=7600Hz │            │ • DCT-II      │
+        │  • Log (dB)    │            │ • 60 coeff    │
+        │                │            │ • Resize→80   │
+        └───────┬────────┘            └──────┬────────┘
+                │                             │
+                │ (80 × 400)                  │ (80 × 400)
+                │                             │
+        ┌───────▼────────┐            ┌──────▼────────┐
+        │                │            │               │
+        │  DELTA & Δ-Δ   │            │  DELTA & Δ-Δ  │
+        │  COMPUTATION   │            │  COMPUTATION  │
+        │                │            │               │
+        │  • Δ Mel       │            │ • Δ LFCC      │
+        │  • ΔΔ Mel      │            │ • ΔΔ LFCC     │
+        │  (width=9)     │            │ (width=9)     │
+        │                │            │               │
+        └───────┬────────┘            └──────┬────────┘
+                │                             │
+                │ 3 channels                  │ 3 channels
+                │ (80 × 400 each)             │ (80 × 400 each)
+                │                             │
+                └──────────────┬──────────────┘
+                               │
+                               │ CONCATENATE
+                               │
+                    ┌──────────▼──────────┐
+                    │                     │
+                    │  6-CHANNEL TENSOR   │
+                    │                     │
+                    │  [Mel, ΔMel, ΔΔMel, │
+                    │   LFCC, ΔLFCC, ΔΔLFCC]│
+                    │                     │
+                    │   (6 × 80 × 400)    │
+                    │                     │
+                    └──────────┬──────────┘
+                               │
+                               │ MIN-MAX NORMALIZATION [0,1]
+                               │
+╔══════════════════════════════▼══════════════════════════════╗
+║                      CNN ENCODER                            ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ CNN BLOCK 1                                         │   ║
+║  │ • Conv2D(6→32, kernel=3×3, pad=1)                   │   ║
+║  │ • BatchNorm2D(32)                                   │   ║
+║  │ • GELU()                                            │   ║
+║  │ • MaxPool2D(kernel=(2,1), stride=(2,1))            │   ║
+║  │   [Frequency pooling only]                          │   ║
+║  │                                                     │   ║
+║  │ Input:  (B, 6, 80, 400)                            │   ║
+║  │ Output: (B, 32, 40, 400)                           │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ CNN BLOCK 2                                         │   ║
+║  │ • Conv2D(32→64, kernel=3×3, pad=1)                  │   ║
+║  │ • BatchNorm2D(64)                                   │   ║
+║  │ • GELU()                                            │   ║
+║  │ • MaxPool2D(kernel=(2,1), stride=(2,1))            │   ║
+║  │                                                     │   ║
+║  │ Input:  (B, 32, 40, 400)                           │   ║
+║  │ Output: (B, 64, 20, 400)                           │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ CNN BLOCK 3                                         │   ║
+║  │ • Conv2D(64→128, kernel=3×3, pad=1)                 │   ║
+║  │ • BatchNorm2D(128)                                  │   ║
+║  │ • GELU()                                            │   ║
+║  │ • MaxPool2D(kernel=(2,1), stride=(2,1))            │   ║
+║  │                                                     │   ║
+║  │ Input:  (B, 64, 20, 400)                           │   ║
+║  │ Output: (B, 128, 10, 400)                          │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ CNN BLOCK 4 (No pooling)                           │   ║
+║  │ • Conv2D(128→256, kernel=3×3, pad=1)                │   ║
+║  │ • BatchNorm2D(256)                                  │   ║
+║  │ • GELU()                                            │   ║
+║  │                                                     │   ║
+║  │ Input:  (B, 128, 10, 400)                          │   ║
+║  │ Output: (B, 256, 10, 400)                          │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ ADAPTIVE AVERAGE POOLING                           │   ║
+║  │ • AdaptiveAvgPool2D(output_size=(4, None))         │   ║
+║  │   [Collapse frequency to 4 bins]                   │   ║
+║  │                                                     │   ║
+║  │ Input:  (B, 256, 10, 400)                          │   ║
+║  │ Output: (B, 256, 4, 400)                           │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                                                             ║
+╚══════════════════════════════▼══════════════════════════════╝
+                               │
+                               │ RESHAPE
+                               │
+                    ┌──────────▼──────────┐
+                    │                     │
+                    │  SEQUENCE TENSOR    │
+                    │                     │
+                    │  (B, T=400, D=1024) │
+                    │                     │
+                    │  D = 256 × 4        │
+                    │                     │
+                    └──────────┬──────────┘
+                               │
+╔══════════════════════════════▼══════════════════════════════╗
+║                   BIDIRECTIONAL LSTM                        ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ BiLSTM LAYER 1                                      │   ║
+║  │                                                     │   ║
+║  │  Forward LSTM  →→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→  │   ║
+║  │  (hidden=256)                                       │   ║
+║  │                                                     │   ║
+║  │  Backward LSTM ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←  │   ║
+║  │  (hidden=256)                                       │   ║
+║  │                                                     │   ║
+║  │  Concatenate: [h_forward ; h_backward]             │   ║
+║  │                                                     │   ║
+║  │  Input:  (B, 400, 1024)                            │   ║
+║  │  Output: (B, 400, 512)                             │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║                    Dropout(0.3)                             ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ BiLSTM LAYER 2                                      │   ║
+║  │                                                     │   ║
+║  │  Forward LSTM  →→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→→  │   ║
+║  │  (hidden=256)                                       │   ║
+║  │                                                     │   ║
+║  │  Backward LSTM ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←  │   ║
+║  │  (hidden=256)                                       │   ║
+║  │                                                     │   ║
+║  │  Concatenate: [h_forward ; h_backward]             │   ║
+║  │                                                     │   ║
+║  │  Input:  (B, 400, 512)                             │   ║
+║  │  Output: (B, 400, 512)                             │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                                                             ║
+╚══════════════════════════════▼══════════════════════════════╝
+                               │
+╔══════════════════════════════▼══════════════════════════════╗
+║              MULTI-HEAD SELF-ATTENTION (4 heads)            ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ HEAD 1: Attention(Q₁, K₁, V₁)                      │   ║
+║  │   • d_k = 512/4 = 128                              │   ║
+║  │   • Scaled Dot-Product: softmax(QK^T/√128) × V     │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ HEAD 2: Attention(Q₂, K₂, V₂)                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ HEAD 3: Attention(Q₃, K₃, V₃)                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ HEAD 4: Attention(Q₄, K₄, V₄)                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║              Concatenate all heads                          ║
+║                          ↓                                  ║
+║              Linear projection (W_O)                        ║
+║                          ↓                                  ║
+║              Dropout(0.1)                                   ║
+║                          ↓                                  ║
+║         Residual + LayerNorm                                ║
+║                                                             ║
+║  Input:  (B, 400, 512)                                     ║
+║  Output: (B, 400, 512)                                     ║
+║                                                             ║
+╚══════════════════════════════▼══════════════════════════════╝
+                               │
+╔══════════════════════════════▼══════════════════════════════╗
+║           ATTENTION-WEIGHTED TEMPORAL POOLING               ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Learned Query Vector                                │   ║
+║  │   α_t = softmax(W_query × h_t + b)                  │   ║
+║  │                                                     │   ║
+║  │   α ∈ ℝ^400 (attention weights over time)          │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Weighted Sum                                        │   ║
+║  │   e = Σ(t=1 to 400) α_t × h_t                       │   ║
+║  │                                                     │   ║
+║  │   Global embedding: e ∈ ℝ^512                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                                                             ║
+║  Input:  (B, 400, 512)                                     ║
+║  Output: (B, 512)                                          ║
+║                                                             ║
+╚══════════════════════════════▼══════════════════════════════╝
+                               │
+╔══════════════════════════════▼══════════════════════════════╗
+║                  CLASSIFICATION HEAD                        ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ LayerNorm(512)                                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Dropout(p=0.4)                                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Linear(512 → 256)                                   │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ GELU()                                              │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Dropout(p=0.3)                                      │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                          ↓                                  ║
+║  ┌─────────────────────────────────────────────────────┐   ║
+║  │ Linear(256 → 2)                                     │   ║
+║  └─────────────────────────────────────────────────────┘   ║
+║                                                             ║
+║  Input:  (B, 512)                                          ║
+║  Output: (B, 2) [logits]                                   ║
+║                                                             ║
+╚══════════════════════════════▼══════════════════════════════╝
+                               │
+                               │ SOFTMAX
+                               │
+                    ┌──────────▼──────────┐
+                    │                     │
+                    │  OUTPUT PROBABILITIES│
+                    │                     │
+                    │  [P(real), P(fake)] │
+                    │                     │
+                    │  (B, 2)             │
+                    │                     │
+                    └─────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                            MODEL STATISTICS
+═══════════════════════════════════════════════════════════════════════════════
+
+Total Parameters:        ~2.5 Million
+Trainable Parameters:    ~2.5 Million
+
+Input Shape:             (Batch, 6, 80, 400)
+Output Shape:            (Batch, 2)
+
+Training Time:           ~30 epochs
+Inference Time:          ~10-20 ms per sample (GPU)
+
+Best Performance:
+  • Accuracy:  95.88% (High-Confidence, 80% coverage)
+  • EER:       4.21%
+  • AUC-ROC:   99.16%
+
+═══════════════════════════════════════════════════════════════════════════════
+                         KEY DESIGN CHOICES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. DUAL FEATURE REPRESENTATION
+   • Mel Spectrogram: Perceptually-relevant frequency content
+   • LFCC: Linear frequency resolution, sensitive to synthesis artifacts
+   • Delta & Delta-Delta: Temporal dynamics and transitions
+
+2. FREQUENCY-ONLY POOLING IN CNN
+   • Preserves temporal resolution (400 frames maintained)
+   • Allows BiLSTM to model long-range temporal dependencies
+   • Critical for detecting temporal artifacts in synthetic speech
+
+3. BIDIRECTIONAL LSTM
+   • Forward pass: Left-to-right context
+   • Backward pass: Right-to-left context
+   • Captures full temporal context in both directions
+
+4. MULTI-HEAD ATTENTION
+   • 4 heads learn different attention patterns
+   • Focuses on different temporal regions
+   • Provides interpretability through attention weights
+
+5. ATTENTION-WEIGHTED POOLING
+   • Adaptive temporal aggregation
+   • Learns to focus on discriminative time regions
+   • More effective than simple average/max pooling
+
+═══════════════════════════════════════════════════════════════════════════════
+
+NOTES FOR DIAGRAM CONVERSION:
+- Use this text as a reference to create a professional diagram in:
+  * Microsoft Visio
+  * draw.io (diagrams.net)
+  * Adobe Illustrator
+  * LaTeX TikZ
+  * Python matplotlib/graphviz
+  
+- Color scheme suggestions:
+  * Feature extraction: Blue tones
+  * CNN blocks: Green tones
+  * BiLSTM: Orange tones
+  * Attention: Purple tones
+  * Classification: Red tones
+
+- Include arrows showing data flow
+- Add dimension labels at each stage
+- Highlight the 6-channel feature tensor
+- Show the frequency-only pooling direction
+
+═══════════════════════════════════════════════════════════════════════════════

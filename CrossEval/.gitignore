@@ -1,0 +1,61 @@
+# Large Audio Files
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Model Files and Checkpoints
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.pkl
+*.pickle
+*.model
+*.weights
+
+# Model Output Directories
+models/
+checkpoints/
+outputs/
+saved_models/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Data and Evaluation Directories (if needed)
+# Uncomment these if you want to exclude evaluation data
+# *_eval/
+# *_result/
+# *_proposed/
+
+# Logs and Reports
+*.log
+logs/
+
+# OS Files
+Thumbs.db
+desktop.ini

@@ -1,0 +1,470 @@
+================================================================================
+                    SVM AUDIO DEEPFAKE DETECTION MODEL
+                    COMPREHENSIVE EVALUATION REPORT
+================================================================================
+
+Report Generated: 2026-04-26 16:34:15
+Model File: svm_model.pkl
+Evaluation Script: evaluate_svm.py
+
+================================================================================
+                        MODEL ARCHITECTURE
+================================================================================
+
+MODEL TYPE: Support Vector Machine (SVM)
+-----------
+  • Algorithm         : Support Vector Classification (SVC)
+  • Kernel Function   : Radial Basis Function (RBF)
+  • Kernel Type       : Non-linear
+  • Regularization (C): 1.0
+  • Gamma             : scale (auto-computed as 1/(n_features * X.var()))
+  • Class Weighting   : Balanced (handles class imbalance)
+  • Probability       : Enabled (for AUC/EER computation)
+  • Random State      : 42 (for reproducibility)
+  • Cache Size        : 2000 MB
+
+SUPPORT VECTORS:
+  • Total Support Vectors: 855
+  • Real Class SVs       : Data from training
+  • Fake Class SVs       : Data from training
+
+FEATURE PREPROCESSING PIPELINE:
+--------------------------------
+  1. StandardScaler
+     - Standardizes features by removing mean and scaling to unit variance
+     - Fitted on training data
+     - Applied to all datasets (train/dev/eval)
+
+  2. Principal Component Analysis (PCA)
+     - Variance Retained  : 98%
+     - Original Dimensions: 840 features
+     - Reduced Dimensions : 244 components
+     - SVD Solver         : Full
+     - Random State       : 42
+
+================================================================================
+                        FEATURE EXTRACTION
+================================================================================
+
+AUDIO PREPROCESSING:
+--------------------
+  • Sample Rate       : 16,000 Hz
+  • Max Duration      : 4.0 seconds (64,000 samples)
+  • Pre-emphasis Coef : 0.97
+  • Padding/Trimming  : Fixed length (pad with zeros or trim)
+
+SPECTRAL FEATURES:
+------------------
+
+1. LOG-MEL SPECTROGRAM (480 features)
+   ├─ Configuration:
+   │  ├─ Number of Mel Bands : 80
+   │  ├─ FFT Size            : 512
+   │  ├─ Hop Length          : 160 samples (10 ms)
+   │  ├─ Window Length       : 400 samples (25 ms)
+   │  ├─ Frequency Range     : 20 Hz - 8,000 Hz
+   │  └─ Reference Power     : Maximum power
+   │
+   └─ Extracted Features (6 × 80 = 480):
+      ├─ Log-Mel Mean        : 80 features
+      ├─ Log-Mel Std         : 80 features
+      ├─ Log-Mel Δ Mean      : 80 features (first-order delta)
+      ├─ Log-Mel Δ Std       : 80 features
+      ├─ Log-Mel ΔΔ Mean     : 80 features (second-order delta)
+      └─ Log-Mel ΔΔ Std      : 80 features
+
+2. LINEAR FREQUENCY CEPSTRAL COEFFICIENTS - LFCC (360 features)
+   ├─ Configuration:
+   │  ├─ Number of LFCC      : 60
+   │  ├─ Filterbank Type     : Linear (equally-spaced in Hz)
+   │  ├─ Filter Shape        : Triangular
+   │  ├─ Frequency Range     : 20 Hz - 8,000 Hz
+   │  └─ DCT Type            : Type-II (orthonormal)
+   │
+   └─ Extracted Features (6 × 60 = 360):
+      ├─ LFCC Mean           : 60 features
+      ├─ LFCC Std            : 60 features
+      ├─ LFCC Δ Mean         : 60 features (first-order delta)
+      ├─ LFCC Δ Std          : 60 features
+      ├─ LFCC ΔΔ Mean        : 60 features (second-order delta)
+      └─ LFCC ΔΔ Std         : 60 features
+
+TOTAL FEATURE VECTOR:
+---------------------
+  • Raw Feature Dimension    : 840 (480 Log-Mel + 360 LFCC)
+  • After PCA Reduction      : 244 components
+  • Feature Aggregation      : Mean + Standard Deviation over time
+  • Feature Type             : Float32
+
+================================================================================
+                        TRAINING CONFIGURATION
+================================================================================
+
+DATASET STRUCTURE:
+------------------
+  • Training Set    : Maximum 5,000 files per class (real/fake)
+  • Development Set : All available files
+  • Evaluation Set  : All available files
+
+DATASET PATHS:
+--------------
+  • EVAL: D:\Tushar\mtech project\finaldata\metadata_comprehensive_research\eval
+  • DEV : D:\Tushar\mtech project\finaldata\metadata_comprehensive_research\dev
+
+AUDIO FILE FORMATS SUPPORTED:
+------------------------------
+  • .wav, .flac, .mp3, .ogg, .m4a
+
+CLASS LABELS:
+-------------
+  • Class 0: Real (Genuine/Bonafide audio)
+  • Class 1: Fake (Deepfake/Spoofed audio)
+
+================================================================================
+                    EVALUATION SET (EVAL) RESULTS
+================================================================================
+
+DATASET INFORMATION:
+--------------------
+  • Total Samples     : 5,761
+  • Real Samples      : 2,287
+  • Fake Samples      : 3,474
+  • Class Distribution: 39.7% Real, 60.3% Fake
+
+PERFORMANCE METRICS:
+--------------------
+  ┌─────────────────────────┬──────────────┐
+  │ Metric                  │ Value        │
+  ├─────────────────────────┼──────────────┤
+  │ Accuracy                │ 92.55%       │
+  │ Precision               │ 98.94%       │
+  │ Recall (Sensitivity)    │ 88.60%       │
+  │ F1-Score                │ 93.49%       │
+  │ Specificity             │ 98.56%       │
+  │ AUC-ROC                 │ 99.36%       │
+  │ Equal Error Rate (EER)  │ 5.06%        │
+  │ False Positive Rate     │ 1.44%        │
+  │ False Negative Rate     │ 11.40%       │
+  │ EER Threshold           │ 0.0841       │
+  └─────────────────────────┴──────────────┘
+
+CONFUSION MATRIX:
+-----------------
+                    Predicted
+                 Real      Fake
+         ┌─────────────────────┐
+    Real │  2,254  │    33     │  2,287
+         │  (TN)   │   (FP)    │
+         ├─────────────────────┤
+    Fake │   396   │  3,078    │  3,474
+         │  (FN)   │   (TP)    │
+         └─────────────────────┘
+           2,650      3,111      5,761
+
+CONFUSION MATRIX BREAKDOWN:
+---------------------------
+  • True Negatives  (TN): 2,254
+    → Real audio correctly identified as Real
+    → 98.56% of real samples correctly classified
+
+  • False Positives (FP): 33
+    → Real audio incorrectly identified as Fake
+    → 1.44% of real samples misclassified
+
+  • False Negatives (FN): 396
+    → Fake audio incorrectly identified as Real
+    → 11.40% of fake samples misclassified
+
+  • True Positives  (TP): 3,078
+    → Fake audio correctly identified as Fake
+    → 88.60% of fake samples correctly classified
+
+CLASSIFICATION REPORT (EVAL):
+------------------------------
+              Precision    Recall    F1-Score    Support
+    ┌────────────────────────────────────────────────────┐
+    │ Real      0.8506     0.9856     0.9131      2,287  │
+    │ Fake      0.9894     0.8860     0.9349      3,474  │
+    │                                                     │
+    │ Accuracy                         0.9255      5,761  │
+    │ Macro Avg 0.9200     0.9358     0.9240      5,761  │
+    │ Weighted  0.9343     0.9255     0.9262      5,761  │
+    └────────────────────────────────────────────────────┘
+
+INTERPRETATION (EVAL):
+----------------------
+  ✓ EXCELLENT PERFORMANCE: 92.55% accuracy with high AUC (99.36%)
+  ✓ Very high precision (98.94%): Few false alarms
+  ✓ Good recall (88.60%): Catches most deepfakes
+  ✓ Low EER (5.06%): Good balance between FPR and FNR
+  ✓ High specificity (98.56%): Excellent at identifying real audio
+  ⚠ Moderate FNR (11.40%): Some deepfakes slip through
+
+================================================================================
+                    DEVELOPMENT SET (DEV) RESULTS
+================================================================================
+
+DATASET INFORMATION:
+--------------------
+  • Total Samples     : 5,761
+  • Real Samples      : 2,287
+  • Fake Samples      : 3,474
+  • Class Distribution: 39.7% Real, 60.3% Fake
+
+PERFORMANCE METRICS:
+--------------------
+  ┌─────────────────────────┬──────────────┐
+  │ Metric                  │ Value        │
+  ├─────────────────────────┼──────────────┤
+  │ Accuracy                │ 58.69%       │
+  │ Precision               │ 99.28%       │
+  │ Recall (Sensitivity)    │ 31.72%       │
+  │ F1-Score                │ 48.08%       │
+  │ Specificity             │ 99.65%       │
+  │ AUC-ROC                 │ 97.42%       │
+  │ Equal Error Rate (EER)  │ 7.45%        │
+  │ False Positive Rate     │ 0.35%        │
+  │ False Negative Rate     │ 68.28%       │
+  │ EER Threshold           │ 0.0083       │
+  └─────────────────────────┴──────────────┘
+
+CONFUSION MATRIX:
+-----------------
+                    Predicted
+                 Real      Fake
+         ┌─────────────────────┐
+    Real │  2,279  │     8     │  2,287
+         │  (TN)   │   (FP)    │
+         ├─────────────────────┤
+    Fake │  2,372  │  1,102    │  3,474
+         │  (FN)   │   (TP)    │
+         └─────────────────────┘
+           4,651      1,110      5,761
+
+CONFUSION MATRIX BREAKDOWN:
+---------------------------
+  • True Negatives  (TN): 2,279
+    → Real audio correctly identified as Real
+    → 99.65% of real samples correctly classified
+
+  • False Positives (FP): 8
+    → Real audio incorrectly identified as Fake
+    → 0.35% of real samples misclassified
+
+  • False Negatives (FN): 2,372
+    → Fake audio incorrectly identified as Real
+    → 68.28% of fake samples misclassified (MAJOR ISSUE)
+
+  • True Positives  (TP): 1,102
+    → Fake audio correctly identified as Fake
+    → 31.72% of fake samples correctly classified
+
+CLASSIFICATION REPORT (DEV):
+-----------------------------
+              Precision    Recall    F1-Score    Support
+    ┌────────────────────────────────────────────────────┐
+    │ Real      0.4900     0.9965     0.6570      2,287  │
+    │ Fake      0.9928     0.3172     0.4808      3,474  │
+    │                                                     │
+    │ Accuracy                         0.5869      5,761  │
+    │ Macro Avg 0.7414     0.6569     0.5689      5,761  │
+    │ Weighted  0.7932     0.5869     0.5507      5,761  │
+    └────────────────────────────────────────────────────┘
+
+INTERPRETATION (DEV):
+---------------------
+  ⚠ MODERATE PERFORMANCE: 58.69% accuracy (below acceptable threshold)
+  ✓ Very high precision (99.28%): Almost no false alarms
+  ✓ Excellent specificity (99.65%): Great at identifying real audio
+  ✓ Good AUC (97.42%): Model has discriminative power
+  ✗ POOR RECALL (31.72%): Misses most deepfakes (68.28% FNR)
+  ⚠ Model is too conservative: Biased toward predicting "Real"
+  
+  LIKELY CAUSES:
+  • Domain shift between training and dev data
+  • Different deepfake generation methods in dev set
+  • Model threshold not optimized for dev distribution
+  • Possible data quality or preprocessing differences
+
+================================================================================
+                    COMPARATIVE ANALYSIS: EVAL vs DEV
+================================================================================
+
+PERFORMANCE COMPARISON:
+-----------------------
+  Metric              EVAL Set    DEV Set     Difference
+  ─────────────────────────────────────────────────────────
+  Accuracy            92.55%      58.69%      -33.86%  ↓↓↓
+  Precision           98.94%      99.28%      +0.34%   ↑
+  Recall              88.60%      31.72%      -56.88%  ↓↓↓
+  F1-Score            93.49%      48.08%      -45.41%  ↓↓↓
+  AUC-ROC             99.36%      97.42%      -1.94%   ↓
+  EER                 5.06%       7.45%       +2.39%   ↑
+  Specificity         98.56%      99.65%      +1.09%   ↑
+  FPR                 1.44%       0.35%       -1.09%   ↓
+  FNR                 11.40%      68.28%      +56.88%  ↑↑↑
+
+KEY OBSERVATIONS:
+-----------------
+  1. EVAL set shows excellent performance across all metrics
+  2. DEV set shows severe degradation in recall and accuracy
+  3. Both sets maintain high precision and specificity
+  4. DEV set has extremely high FNR (68.28%) - major concern
+  5. Model is overly conservative on DEV set
+  6. AUC remains high on both sets (>97%) indicating good separability
+
+CONFUSION MATRIX COMPARISON:
+-----------------------------
+                EVAL Set              DEV Set
+              TN    FP               TN    FP
+           ┌──────────────┐      ┌──────────────┐
+           │ 2254   33    │      │ 2279    8    │
+           │              │      │              │
+           │  396  3078   │      │ 2372  1102   │
+           └──────────────┘      └──────────────┘
+              FN    TP               FN    TP
+
+  • EVAL: Balanced detection (low FP and FN)
+  • DEV:  Extremely high FN (2,372) - misses most fakes
+
+================================================================================
+                        TECHNICAL SPECIFICATIONS
+================================================================================
+
+SOFTWARE ENVIRONMENT:
+---------------------
+  • Python Libraries:
+    - librosa          : Audio processing and feature extraction
+    - scikit-learn     : SVM model, preprocessing, metrics
+    - numpy            : Numerical computations
+    - scipy            : DCT for LFCC computation
+    - matplotlib       : Visualization
+    - seaborn          : Statistical visualizations
+    - tqdm             : Progress tracking
+
+MODEL COMPLEXITY:
+-----------------
+  • Input Dimension      : 244 (after PCA)
+  • Number of Classes    : 2 (Binary classification)
+  • Support Vectors      : 855
+  • Model Parameters     : ~208,620 (244 × 855)
+  • Training Time        : Depends on dataset size
+  • Inference Time       : Fast (milliseconds per sample)
+
+COMPUTATIONAL REQUIREMENTS:
+---------------------------
+  • Feature Extraction   : CPU-intensive (STFT, filterbanks)
+  • Model Training       : Memory-intensive (kernel matrix)
+  • Model Inference      : Lightweight
+  • Storage              : ~2-5 MB (model + scaler + PCA)
+
+================================================================================
+                        RECOMMENDATIONS
+================================================================================
+
+FOR EVAL SET (Already Performing Well):
+----------------------------------------
+  ✓ Model is production-ready for EVAL-like data
+  ✓ Consider ensemble methods to reduce 11.40% FNR
+  ✓ Monitor performance on new data regularly
+
+FOR DEV SET (Needs Improvement):
+---------------------------------
+  1. THRESHOLD OPTIMIZATION:
+     • Current threshold (0.0083) is too conservative
+     • Adjust decision threshold to balance FPR/FNR
+     • Use EER threshold or optimize for F1-score
+
+  2. DOMAIN ADAPTATION:
+     • Fine-tune model on DEV set samples
+     • Use transfer learning or domain adaptation techniques
+     • Investigate feature distribution differences
+
+  3. DATA ANALYSIS:
+     • Analyze misclassified samples (2,372 FN)
+     • Identify specific deepfake types causing issues
+     • Check for data quality or preprocessing problems
+
+  4. MODEL IMPROVEMENTS:
+     • Try different kernels (polynomial, sigmoid)
+     • Adjust C parameter for better generalization
+     • Reduce PCA variance threshold (try 0.95 or 0.90)
+     • Consider ensemble with other models
+
+  5. FEATURE ENGINEERING:
+     • Add more robust features (e.g., CQT, MFCC)
+     • Experiment with different time aggregations
+     • Try learned features (deep learning embeddings)
+
+GENERAL RECOMMENDATIONS:
+------------------------
+  • Implement cross-validation for robust evaluation
+  • Create a validation set for hyperparameter tuning
+  • Monitor model performance over time (drift detection)
+  • Consider cost-sensitive learning if FN cost > FP cost
+  • Document data provenance and model limitations
+
+================================================================================
+                        GENERATED OUTPUTS
+================================================================================
+
+VISUALIZATION FILES:
+--------------------
+  1. confusion_matrix_eval.png       - EVAL set confusion matrix heatmap
+  2. confusion_matrix_dev.png        - DEV set confusion matrix heatmap
+  3. roc_curves_comparison.png       - ROC curves for both datasets
+  4. precision_recall_curves.png     - Precision-Recall curves
+  5. metrics_comparison.png          - Bar chart comparing all metrics
+  6. score_distributions.png         - Prediction score distributions
+
+DATA FILES:
+-----------
+  1. evaluation_results.json         - Structured results in JSON format
+  2. evaluation_summary.txt          - Concise text summary
+  3. comprehensive_evaluation_report.txt - This detailed report
+
+MODEL FILES:
+------------
+  1. svm_model.pkl                   - Trained SVM model with scaler & PCA
+
+================================================================================
+                        CONCLUSION
+================================================================================
+
+The SVM-based audio deepfake detection model demonstrates EXCELLENT performance
+on the EVAL dataset (92.55% accuracy, 99.36% AUC) but shows SIGNIFICANT 
+DEGRADATION on the DEV dataset (58.69% accuracy, 31.72% recall).
+
+The primary issue is the extremely high False Negative Rate (68.28%) on the 
+DEV set, indicating that the model fails to detect most deepfakes in this 
+dataset. This suggests a domain shift or distribution mismatch between the 
+training/eval data and the dev data.
+
+STRENGTHS:
+  ✓ Excellent performance on EVAL set
+  ✓ High precision on both sets (>98%)
+  ✓ Strong AUC scores (>97%) indicating good separability
+  ✓ Robust feature extraction pipeline
+  ✓ Efficient inference
+
+WEAKNESSES:
+  ✗ Poor generalization to DEV set
+  ✗ Very low recall on DEV set (31.72%)
+  ✗ High false negative rate on DEV set (68.28%)
+  ✗ Possible overfitting to training distribution
+
+NEXT STEPS:
+  1. Investigate DEV set characteristics and deepfake types
+  2. Optimize decision threshold for DEV set
+  3. Consider domain adaptation or fine-tuning
+  4. Explore ensemble methods or deep learning alternatives
+  5. Collect more diverse training data
+
+================================================================================
+                        END OF REPORT
+================================================================================
+Report Generated: 2026-04-26
+Evaluation Script: evaluate_svm.py
+Model: svm_model.pkl
+Total Samples Evaluated: 11,522 (5,761 EVAL + 5,761 DEV)
+================================================================================

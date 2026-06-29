@@ -1,0 +1,32 @@
+CNN-BiLSTM-Attention - Optimized for F1
+================================================================================
+
+Optimal Threshold: 0.865
+
+              precision    recall  f1-score   support
+
+        Real     0.9152    0.9658    0.9399       995
+        Fake     0.9638    0.9106    0.9364       995
+
+    accuracy                         0.9382      1990
+   macro avg     0.9395    0.9382    0.9381      1990
+weighted avg     0.9395    0.9382    0.9381      1990
+
+
+Detailed Metrics:
+--------------------------------------------------------------------------------
+threshold           : 0.8649
+accuracy            : 0.9382
+precision           : 0.9638
+recall              : 0.9106
+f1_score            : 0.9364
+f1_macro            : 0.9381
+mcc                 : 0.8777
+tn                  : 961
+fp                  : 34
+fn                  : 89
+tp                  : 906
+specificity         : 0.9658
+sensitivity         : 0.9106
+eer                 : 6.7337
+auc                 : 0.9797

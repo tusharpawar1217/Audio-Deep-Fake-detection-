@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-06-12T16:29:43.957777",
+  "model": "CNN-BiLSTM-Attention",
+  "checkpoint": "E:\\Tushar\\models\\cnnbilstem\\outputs\\checkpoints\\ckpt_best.pth",
+  "checkpoint_epoch": 21,
+  "eval": {
+    "accuracy": 98.76757507377192,
+    "eer": 0.9052883069911042,
+    "eer_threshold": 0.4308280050754547,
+    "auc": 99.92064229271149,
+    "tdcf": 0.24934594397157064,
+    "confusion_matrix": [
+      [
+        2270,
+        17
+      ],
+      [
+        54,
+        3420
+      ]
+    ]
+  },
+  "dev": {
+    "accuracy": 98.61135219579934,
+    "eer": 1.0572321995187464,
+    "eer_threshold": 0.25757890939712524,
+    "auc": 99.90892428708332,
+    "tdcf": 0.148996518330057,
+    "confusion_matrix": [
+      [
+        2273,
+        14
+      ],
+      [
+        66,
+        3408
+      ]
+    ]
+  }
+}

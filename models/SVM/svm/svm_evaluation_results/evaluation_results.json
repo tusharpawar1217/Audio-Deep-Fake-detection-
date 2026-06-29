@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-06-13T16:49:07.417360",
+  "model_path": "svm_model.pkl",
+  "config": {
+    "sample_rate": 16000,
+    "max_duration": 4.0,
+    "pre_emphasis": 0.97,
+    "n_mels": 80,
+    "n_fft": 512,
+    "hop_length": 160,
+    "win_length": 400,
+    "fmin": 20,
+    "fmax": 8000,
+    "n_lfcc": 60,
+    "svm_C": 1.0,
+    "svm_kernel": "rbf",
+    "svm_gamma": "scale",
+    "use_pca": true,
+    "pca_variance": 0.98,
+    "max_train_files": 5000
+  },
+  "datasets": {
+    "EVAL": {
+      "accuracy": 58.69,
+      "precision": 99.28,
+      "recall": 31.72,
+      "f1_score": 48.08,
+      "auc": 97.42,
+      "eer": 7.45,
+      "specificity": 99.65,
+      "sensitivity": 31.72,
+      "fpr": 0.35,
+      "fnr": 68.28,
+      "confusion_matrix": {
+        "tn": 2279,
+        "fp": 8,
+        "fn": 2372,
+        "tp": 1102
+      }
+    },
+    "DEV": {
+      "accuracy": 92.55,
+      "precision": 98.94,
+      "recall": 88.6,
+      "f1_score": 93.49,
+      "auc": 99.36,
+      "eer": 5.06,
+      "specificity": 98.56,
+      "sensitivity": 88.6,
+      "fpr": 1.44,
+      "fnr": 11.4,
+      "confusion_matrix": {
+        "tn": 2254,
+        "fp": 33,
+        "fn": 396,
+        "tp": 3078
+      }
+    }
+  }
+}

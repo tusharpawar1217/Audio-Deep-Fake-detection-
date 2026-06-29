@@ -1,0 +1,34 @@
+Optimized CNN-BiLSTM - Focus on Fake Detection
+======================================================================
+
+Optimizations Applied:
+  - Audio Quality Filter: True
+  - Wiener Noise Filter: True
+  - Optimized Threshold: True (threshold=0.1842)
+  - Temperature Scaling: True (T=1.5)
+
+              precision    recall  f1-score   support
+
+        Real     0.9214    0.8902    0.9055      1120
+        Fake     0.8841    0.9169    0.9002      1023
+
+    accuracy                         0.9029      2143
+   macro avg     0.9028    0.9035    0.9029      2143
+weighted avg     0.9036    0.9029    0.9030      2143
+
+
+accuracy            : 0.9029398040130658
+precision           : 0.884071630537229
+recall              : 0.916911045943304
+f1_score            : 0.9001919385796545
+f1_macro            : 0.9028661781908264
+auc                 : 0.9448540706605224
+mcc                 : 0.8063011260395836
+specificity         : 0.8901785714285714
+sensitivity         : 0.916911045943304
+eer                 : 9.753656961318253
+eer_threshold       : 0.19048577547073364
+tp                  : 938
+tn                  : 997
+fp                  : 123
+fn                  : 85

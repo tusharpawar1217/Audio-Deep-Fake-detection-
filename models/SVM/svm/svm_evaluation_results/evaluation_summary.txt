@@ -1,0 +1,54 @@
+======================================================================
+SVM MODEL EVALUATION SUMMARY
+======================================================================
+Timestamp: 2026-06-13 16:49:07
+Model: svm_model.pkl
+
+CONFIGURATION:
+  Sample Rate    : 16000 Hz
+  Max Duration   : 4.0 seconds
+  N-Mels         : 80
+  N-LFCC         : 60
+  SVM Kernel     : rbf
+  SVM C          : 1.0
+  PCA            : Enabled
+
+EVAL SET RESULTS:
+----------------------------------------------------------------------
+  Accuracy       : 58.69%
+  Precision      : 99.28%
+  Recall         : 31.72%
+  F1-Score       : 48.08%
+  AUC-ROC        : 97.42%
+  EER            : 7.45%
+  Specificity    : 99.65%
+  Sensitivity    : 31.72%
+  FPR            : 0.35%
+  FNR            : 68.28%
+
+  Confusion Matrix:
+    True Negatives  (TN): 2279
+    False Positives (FP): 8
+    False Negatives (FN): 2372
+    True Positives  (TP): 1102
+
+DEV SET RESULTS:
+----------------------------------------------------------------------
+  Accuracy       : 92.55%
+  Precision      : 98.94%
+  Recall         : 88.60%
+  F1-Score       : 93.49%
+  AUC-ROC        : 99.36%
+  EER            : 5.06%
+  Specificity    : 98.56%
+  Sensitivity    : 88.60%
+  FPR            : 1.44%
+  FNR            : 11.40%
+
+  Confusion Matrix:
+    True Negatives  (TN): 2254
+    False Positives (FP): 33
+    False Negatives (FN): 396
+    True Positives  (TP): 3078
+
+======================================================================
